@@ -1,0 +1,15 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: DeploymentPipeline
+metadata:
+  name: sandbox
+  namespace: acme-sandbox
+  annotations:
+    openchoreo.dev/display-name: "Sandbox Pipeline"
+    openchoreo.dev/description: "development only, no promotion"
+  labels:
+    openchoreo.dev/name: sandbox
+spec:
+  promotionPaths:
+    - sourceEnvironmentRef:
+        name: development
+      targetEnvironmentRefs: []

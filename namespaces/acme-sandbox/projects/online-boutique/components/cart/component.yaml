@@ -1,0 +1,12 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: cart
+  namespace: acme-sandbox
+spec:
+  owner:
+    projectName: online-boutique
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  autoDeploy: true

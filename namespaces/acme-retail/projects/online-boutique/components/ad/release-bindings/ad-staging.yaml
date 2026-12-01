@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: ad-staging
+  namespace: acme-retail
+spec:
+  environment: staging
+  owner:
+    componentName: ad
+    projectName: online-boutique
+  releaseName: ad-20261201-1

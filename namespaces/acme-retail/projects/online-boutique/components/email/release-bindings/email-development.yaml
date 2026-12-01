@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: email-development
+  namespace: acme-retail
+spec:
+  environment: development
+  owner:
+    componentName: email
+    projectName: online-boutique
+  releaseName: email-20261201-1

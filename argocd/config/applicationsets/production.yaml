@@ -1,0 +1,44 @@
+# One Application per OpenChoreo project for its PRODUCTION bindings only:
+# namespaces/<ns>/projects/<project>/**/release-bindings/*-production.yaml
+#   -> Application "<ns>-<project>-production".
+# No automated sync: after the PR is merged, the app shows OutOfSync and
+# a person presses Sync in Argo CD. That is the production gate.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: production
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        revision: main
+        directories:
+          - path: namespaces/*/projects/*
+          # The sandbox has no production environment.
+          - path: namespaces/acme-sandbox/projects/*
+            exclude: true
+  template:
+    metadata:
+      # Deleting the Application (for example, when its folder is removed
+      # from Git) also deletes the resources it created.
+      finalizers: ["resources-finalizer.argocd.argoproj.io"]
+      name: '{{index .path.segments 1}}-{{.path.basename}}-production'
+      labels:
+        openchoreo.dev/namespace: '{{index .path.segments 1}}'
+        layer: production
+    spec:
+      project: 'team-{{index .path.segments 1}}'
+      source:
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        targetRevision: main
+        path: '{{.path.path}}'
+        directory:
+          recurse: true
+          include: '*release-bindings/*-production.yaml'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{index .path.segments 1}}'
+      # syncPolicy.automated is left out on purpose: manual sync only.

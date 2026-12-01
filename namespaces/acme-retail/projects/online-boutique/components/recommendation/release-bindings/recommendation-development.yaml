@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: recommendation-development
+  namespace: acme-retail
+spec:
+  environment: development
+  owner:
+    componentName: recommendation
+    projectName: online-boutique
+  releaseName: recommendation-20261201-1

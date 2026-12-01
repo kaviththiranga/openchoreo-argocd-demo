@@ -1,0 +1,14 @@
+# Valkey (Redis) cache for the cart service, provisioned from the
+# platform's `valkey` ClusterResourceType. Where it runs is set per
+# environment by a ResourceReleaseBinding under deployments/<env>/.
+apiVersion: openchoreo.dev/v1alpha1
+kind: Resource
+metadata:
+  name: redis
+  namespace: acme-retail
+spec:
+  owner:
+    projectName: online-boutique
+  type:
+    kind: ClusterResourceType
+    name: valkey

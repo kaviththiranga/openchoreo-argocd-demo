@@ -1,0 +1,19 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: ad
+  namespace: acme-sandbox
+spec:
+  owner:
+    componentName: ad
+    projectName: online-boutique
+  endpoints:
+    grpc:
+      type: gRPC
+      port: 9555
+  container:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/adservice:v0.10.5
+    env:
+      - key: PORT
+        value: "9555"
+  dependencies: {}

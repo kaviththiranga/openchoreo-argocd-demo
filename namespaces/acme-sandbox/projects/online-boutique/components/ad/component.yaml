@@ -1,0 +1,12 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: ad
+  namespace: acme-sandbox
+spec:
+  owner:
+    projectName: online-boutique
+  autoDeploy: true
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service

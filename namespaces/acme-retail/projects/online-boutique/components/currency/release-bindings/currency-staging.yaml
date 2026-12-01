@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: currency-staging
+  namespace: acme-retail
+spec:
+  environment: staging
+  owner:
+    componentName: currency
+    projectName: online-boutique
+  releaseName: currency-20261201-1

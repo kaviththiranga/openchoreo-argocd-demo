@@ -1,0 +1,29 @@
+# Argo CD AppProject for the platform team.
+# It may create OpenChoreo namespaces and the platform resources inside
+# them (environments, pipelines, types), but not applications.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: openchoreo-platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Platform team - OpenChoreo namespaces and platform resources
+  sourceRepos:
+    - https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "acme-*"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - {group: openchoreo.dev, kind: Environment}
+    - {group: openchoreo.dev, kind: DeploymentPipeline}
+    - {group: openchoreo.dev, kind: ProjectType}
+    - {group: openchoreo.dev, kind: ComponentType}
+    - {group: openchoreo.dev, kind: Trait}
+    - {group: openchoreo.dev, kind: ResourceType}
+    - {group: openchoreo.dev, kind: Workflow}
+    - {group: openchoreo.dev, kind: SecretReference}

@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: cart-staging
+  namespace: acme-retail
+spec:
+  environment: staging
+  owner:
+    componentName: cart
+    projectName: online-boutique
+  releaseName: cart-20261201-1

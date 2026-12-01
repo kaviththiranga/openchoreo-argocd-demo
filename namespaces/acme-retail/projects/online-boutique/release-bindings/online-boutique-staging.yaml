@@ -1,0 +1,12 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: online-boutique-staging
+  namespace: acme-retail
+  labels:
+    openchoreo.dev/project: online-boutique
+    openchoreo.dev/environment: staging
+spec:
+  owner:
+    projectName: online-boutique
+  environment: staging

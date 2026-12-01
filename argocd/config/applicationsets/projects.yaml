@@ -1,0 +1,50 @@
+# One Application per OpenChoreo project:
+# namespaces/<ns>/projects/<project> -> Application "<ns>-<project>".
+# It syncs the project, its components, workloads, releases and the
+# bindings for every environment EXCEPT production (see production.yaml).
+# Each one belongs to the AppProject team-<ns>, so a team can deploy only
+# into its own namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: projects
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        revision: main
+        directories:
+          - path: namespaces/*/projects/*
+  template:
+    metadata:
+      # Deleting the Application (for example, when its folder is removed
+      # from Git) also deletes the resources it created.
+      finalizers: ["resources-finalizer.argocd.argoproj.io"]
+      name: '{{index .path.segments 1}}-{{.path.basename}}'
+      labels:
+        openchoreo.dev/namespace: '{{index .path.segments 1}}'
+        layer: apps
+    spec:
+      project: 'team-{{index .path.segments 1}}'
+      source:
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        targetRevision: main
+        path: '{{.path.path}}'
+        directory:
+          recurse: true
+          exclude: '*release-bindings/*-production.yaml'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{index .path.segments 1}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          # The namespace and environments come from the platform app.
+          # On a fresh install they may not exist yet, so retry.
+          limit: 10
+          backoff: {duration: 15s, factor: 2, maxDuration: 3m}

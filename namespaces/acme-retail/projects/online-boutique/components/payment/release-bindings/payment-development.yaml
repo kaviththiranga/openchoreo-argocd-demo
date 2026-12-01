@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: payment-development
+  namespace: acme-retail
+spec:
+  environment: development
+  owner:
+    componentName: payment
+    projectName: online-boutique
+  releaseName: payment-20261201-1

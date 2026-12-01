@@ -1,0 +1,58 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Workload
+metadata:
+  name: checkout
+  namespace: acme-retail
+spec:
+  owner:
+    componentName: checkout
+    projectName: online-boutique
+  endpoints:
+    grpc:
+      type: gRPC
+      port: 5050
+  dependencies:
+    endpoints:
+      - project: online-boutique
+        component: productcatalog
+        name: grpc
+        visibility: project
+        envBindings:
+          address: PRODUCT_CATALOG_SERVICE_ADDR
+      - project: online-boutique
+        component: shipping
+        name: grpc
+        visibility: project
+        envBindings:
+          address: SHIPPING_SERVICE_ADDR
+      - project: online-boutique
+        component: payment
+        name: grpc
+        visibility: project
+        envBindings:
+          address: PAYMENT_SERVICE_ADDR
+      - project: online-boutique
+        component: email
+        name: grpc
+        visibility: project
+        envBindings:
+          address: EMAIL_SERVICE_ADDR
+      - project: online-boutique
+        component: currency
+        name: grpc
+        visibility: project
+        envBindings:
+          address: CURRENCY_SERVICE_ADDR
+      - project: online-boutique
+        component: cart
+        name: grpc
+        visibility: project
+        envBindings:
+          address: CART_SERVICE_ADDR
+  container:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/checkoutservice:v0.10.5
+    env:
+      - key: DISABLE_PROFILER
+        value: "1"
+      - key: PORT
+        value: "5050"

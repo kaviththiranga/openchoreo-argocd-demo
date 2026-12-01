@@ -1,0 +1,16 @@
+# Deploys the project to development: OpenChoreo creates the cell
+# namespace for it. Component bindings are NOT in Git here: the
+# components use autoDeploy, so OpenChoreo creates a ComponentRelease and
+# a ReleaseBinding by itself whenever a Component or Workload changes.
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: online-boutique-development
+  namespace: acme-sandbox
+  labels:
+    openchoreo.dev/project: online-boutique
+    openchoreo.dev/environment: development
+spec:
+  owner:
+    projectName: online-boutique
+  environment: development

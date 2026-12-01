@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: checkout-staging
+  namespace: acme-retail
+spec:
+  environment: staging
+  owner:
+    componentName: checkout
+    projectName: online-boutique
+  releaseName: checkout-20261201-1

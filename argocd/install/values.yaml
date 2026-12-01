@@ -1,0 +1,64 @@
+# Helm values for the Argo CD chart (argo/argo-cd).
+#   helm upgrade --install argocd argo/argo-cd --version 10.20.2 \
+#     -n argocd --create-namespace -f argocd/install/values.yaml
+# A small, single-cluster setup for a demo. See the chart docs for HA.
+
+global:
+  domain: argocd.openchoreo.localhost
+
+configs:
+  params:
+    # TLS ends at the OpenChoreo gateway (or there is none, as on k3d),
+    # so the API server speaks plain HTTP.
+    server.insecure: true
+
+  cm:
+    # Poll Git every 60s instead of 180s, so demo changes show up fast.
+    # In production, use a Git webhook instead.
+    timeout.reconciliation: 60s
+
+    # Links in the UI and CLI point here (through the SSH tunnel on a laptop).
+    url: http://argocd.openchoreo.localhost:8080
+
+    # OpenChoreo resources report a standard Ready condition. This teaches
+    # Argo CD to use it, so the app tree shows real health (Healthy,
+    # Progressing, Degraded) instead of "Healthy" for every custom resource.
+    # One block for every kind in the openchoreo.dev API group (wildcards
+    # work only in this combined resource.customizations key).
+    resource.customizations: |
+      openchoreo.dev/*:
+        health.lua: |
+          hs = {}
+          if obj.status == nil then
+            hs.status = "Healthy"
+            return hs
+          end
+          if obj.metadata.generation ~= nil and obj.status.observedGeneration ~= nil
+              and obj.status.observedGeneration < obj.metadata.generation then
+            hs.status = "Progressing"
+            hs.message = "Waiting for the OpenChoreo controller"
+            return hs
+          end
+          if obj.status.conditions ~= nil then
+            for _, c in ipairs(obj.status.conditions) do
+              if c.type == "Ready" then
+                hs.message = c.message
+                if c.status == "True" then
+                  hs.status = "Healthy"
+                elseif c.reason ~= nil and (string.find(c.reason, "Fail") or string.find(c.reason, "Invalid") or string.find(c.reason, "Error")) then
+                  hs.status = "Degraded"
+                else
+                  hs.status = "Progressing"
+                end
+                return hs
+              end
+            end
+          end
+          hs.status = "Healthy"
+          return hs
+
+# Not needed for the demo: log in as admin, no SSO, no notifications.
+dex:
+  enabled: false
+notifications:
+  enabled: false

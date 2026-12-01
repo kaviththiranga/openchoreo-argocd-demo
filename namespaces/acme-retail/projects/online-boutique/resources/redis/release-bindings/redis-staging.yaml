@@ -1,0 +1,19 @@
+# Runs the Redis resource in one environment.
+# resourceRelease names the ResourceRelease that the OpenChoreo Resource
+# controller creates as "<resource>-<hash of type + parameters>". It is
+# not stored in Git. If you change the valkey ResourceType or the
+# Resource parameters, read the new name with
+#   kubectl get resource redis -n acme-retail -o jsonpath='{.status.latestRelease.name}'
+# and update it here (or run `occ resource promote`).
+apiVersion: openchoreo.dev/v1alpha1
+kind: ResourceReleaseBinding
+metadata:
+  name: redis-staging
+  namespace: acme-retail
+spec:
+  owner:
+    projectName: online-boutique
+    resourceName: redis
+  environment: staging
+  resourceRelease: redis-75456478b4
+  retainPolicy: Delete

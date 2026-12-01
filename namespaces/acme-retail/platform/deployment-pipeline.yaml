@@ -1,0 +1,20 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: DeploymentPipeline
+metadata:
+  name: standard
+  namespace: acme-retail
+  annotations:
+    openchoreo.dev/display-name: "Standard Pipeline"
+    openchoreo.dev/description: "development -> staging -> production"
+  labels:
+    openchoreo.dev/name: standard
+spec:
+  promotionPaths:
+    - sourceEnvironmentRef:
+        name: development
+      targetEnvironmentRefs:
+        - name: staging
+    - sourceEnvironmentRef:
+        name: staging
+      targetEnvironmentRefs:
+        - name: production

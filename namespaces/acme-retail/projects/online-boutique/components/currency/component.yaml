@@ -1,0 +1,12 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: currency
+  namespace: acme-retail
+spec:
+  owner:
+    projectName: online-boutique
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  autoDeploy: false

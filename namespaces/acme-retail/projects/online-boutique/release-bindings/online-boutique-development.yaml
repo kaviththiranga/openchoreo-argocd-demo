@@ -1,0 +1,12 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ProjectReleaseBinding
+metadata:
+  name: online-boutique-development
+  namespace: acme-retail
+  labels:
+    openchoreo.dev/project: online-boutique
+    openchoreo.dev/environment: development
+spec:
+  owner:
+    projectName: online-boutique
+  environment: development

@@ -1,0 +1,41 @@
+# One Application per OpenChoreo namespace for its platform layer:
+# namespaces/<ns>/platform -> Application "<ns>-platform".
+# Add a folder namespaces/<new-ns>/platform and a new Application appears.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        revision: main
+        directories:
+          - path: namespaces/*/platform
+  template:
+    metadata:
+      # Deleting the Application (for example, when its folder is removed
+      # from Git) also deletes the resources it created.
+      finalizers: ["resources-finalizer.argocd.argoproj.io"]
+      name: '{{index .path.segments 1}}-platform'
+      labels:
+        openchoreo.dev/namespace: '{{index .path.segments 1}}'
+        layer: platform
+    spec:
+      project: openchoreo-platform
+      source:
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        targetRevision: main
+        path: '{{.path.path}}'
+        directory:
+          recurse: true
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{index .path.segments 1}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

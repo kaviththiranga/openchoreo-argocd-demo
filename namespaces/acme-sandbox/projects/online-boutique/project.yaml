@@ -1,0 +1,16 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Project
+metadata:
+  name: online-boutique
+  namespace: acme-sandbox
+  annotations:
+    openchoreo.dev/display-name: Online Boutique
+    openchoreo.dev/description: Google Cloud microservices demo (10 services)
+  labels:
+    openchoreo.dev/name: online-boutique
+spec:
+  deploymentPipelineRef:
+    name: sandbox
+  type:
+    kind: ClusterProjectType
+    name: default
