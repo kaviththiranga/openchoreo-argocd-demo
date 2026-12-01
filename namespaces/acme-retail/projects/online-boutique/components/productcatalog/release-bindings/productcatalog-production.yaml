@@ -1,0 +1,11 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: ReleaseBinding
+metadata:
+  name: productcatalog-production
+  namespace: acme-retail
+spec:
+  environment: production
+  owner:
+    componentName: productcatalog
+    projectName: online-boutique
+  releaseName: productcatalog-20261201-1
