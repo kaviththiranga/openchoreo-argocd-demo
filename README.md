@@ -14,7 +14,7 @@ namespaces, and each one shows a different way to work:
 | --- | --- | --- | --- |
 | `acme-sandbox` | Developers trying things | **Git holds only Components and Workloads.** OpenChoreo creates releases and deploys by itself (`autoDeploy`). | development |
 | `acme-retail` | A product team running production | **Full GitOps.** Every release and every promotion is a file in Git and a pull request. Production needs a manual sync in Argo CD. | development, staging, production |
-| `acme-outlet` | A new team | Not in `main` yet. One pull request (`demo/4-onboard-team`) onboards it. | development, production |
+| `acme-outlet` | A new team | Not in `main` yet. One pull request (scene 6) onboards it. | development, production |
 
 ## What is where
 
@@ -34,7 +34,8 @@ namespaces/
                   ComponentReleases, ReleaseBindings, Resources
 platform-shared/  copy of the cluster-wide types (ClusterComponentType, ...).
                   Not synced here (the Helm install owns them); occ reads them.
-scripts/          cut-release.sh, promote.sh, urls.sh, reset-demo.sh
+scripts/          cut-release.sh, promote.sh, scene.sh, urls.sh, reset-demo.sh
+demo-assets/      files that scene 6 copies in (the outlet team)
 ```
 
 Inside a project, the layout is the one `occ` writes:
@@ -146,26 +147,26 @@ to the old release.
 **Onboard a team:** add `namespaces/<ns>/platform/` and an AppProject
 `argocd/config/projects/team-<ns>.yaml`. The ApplicationSets do the rest.
 
-## Demo branches
+## Live demo scenes
 
-Each branch is one live scenario. Open a pull request from it and merge.
+`scripts/scene.sh <n>` prepares one scene: it makes a fresh branch from
+`main`, runs the real commands (`yq`, `cut-release.sh`, `promote.sh`),
+pushes the branch and prints the link to open the pull request. Merge the
+pull request and watch Argo CD, the portal and the shop.
 
-| Branch | Shows |
-| --- | --- |
-| `demo/1-sandbox-change` | A Workload change goes live in the sandbox with no release step |
-| `demo/2-retail-new-release` | New immutable release, bound to development only (staging unchanged) |
-| `demo/3-promote-production` | Promotion staging -> production, waits for a manual sync |
-| `demo/4-onboard-team` | A new namespace with its environments and AppProject |
-| `demo/5-policy-violation` | The retail team adds an Environment; Argo CD refuses to sync it |
+| Scene | Command | Shows |
+| --- | --- | --- |
+| 1 | `scripts/scene.sh 1` | A Workload change goes live in the sandbox with no release step |
+| 2 | `scripts/scene.sh 2` | A new immutable release, bound to development only (staging unchanged) |
+| 3 | `scripts/scene.sh 3` | Promotion staging -> production; waits for a manual sync in Argo CD |
+| 4 | `scripts/scene.sh 4` | Drift: a kubectl edit is undone by Argo CD, a scaled Deployment by OpenChoreo |
+| 5 | `scripts/scene.sh 5` | Rollback: a pull request that reverts scene 2 (or use GitHub's Revert button) |
+| 6 | `scripts/scene.sh 6` | Onboarding: a new namespace with its environments and AppProject |
+| 7 | `scripts/scene.sh 7` | Guardrails: the retail team adds an Environment; Argo CD refuses to sync it |
 
-Two more cases need no branch:
-
-- **Drift:** change a ReleaseBinding with `kubectl` (Argo CD reverts it), or
-  scale a Deployment in the data plane (OpenChoreo reverts it).
-- **Rollback:** `git revert -m 1 <merge commit>` of `demo/2`.
-
-After a run, `scripts/reset-demo.sh` force-pushes `main` back to the tag
-`demo-start` and waits until everything is synced again.
+After a run, `scripts/reset-demo.sh` adds one commit that makes `main`
+equal to the branch `demo-baseline` again (no force push), deletes the
+`scene-*` branches, syncs production, and waits until everything is green.
 
 ## Known limits (OpenChoreo 1.4.0-m.3)
 

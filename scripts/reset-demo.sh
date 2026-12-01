@@ -1,22 +1,46 @@
 #!/usr/bin/env bash
 # Put the demo back to its starting point after a run.
 #
-#   scripts/reset-demo.sh
+#   scripts/reset-demo.sh [--keep-branches]
 #
-# 1. Force-pushes main back to the tag `demo-start`, which undoes every
-#    pull request merged during the demo. The demo/* branches are not
-#    touched, so you can open the same pull requests again.
-# 2. Tells Argo CD to re-read Git, and syncs the production apps (they
+# 1. Adds one commit on top of main that makes main's files equal to the
+#    branch `demo-baseline` again. Nothing is force-pushed; the history
+#    of the demo run stays visible.
+# 2. Deletes the scene-* branches that scripts/scene.sh pushed (unless
+#    --keep-branches).
+# 3. Tells Argo CD to re-read Git, and syncs the production apps (they
 #    never sync by themselves) so production is emptied again.
-# 3. Waits until every Argo CD app is Synced and Healthy.
+# 4. Waits until every Argo CD app is Synced and Healthy, then wakes the shops.
 #
 # Needs push rights on the GitHub repo and kubectl access to the cluster.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+source "$(dirname "$0")/lib.sh"
+cd "$REPO_ROOT"
 
-git fetch -q origin --tags --force
-git push --force origin 'demo-start^{commit}:refs/heads/main'
-git checkout -q main && git reset -q --hard origin/main 2>/dev/null || true
+keep_branches=false
+[ "${1:-}" = "--keep-branches" ] && keep_branches=true
+
+git fetch -q origin main demo-baseline
+base_tree=$(git rev-parse 'origin/demo-baseline^{tree}')
+if [ "$(git rev-parse 'origin/main^{tree}')" = "$base_tree" ]; then
+  echo "main already matches demo-baseline"
+else
+  name=$(git config user.name) email=$(git config user.email)
+  c=$(git commit-tree "$base_tree" -p origin/main \
+        -m "chore: reset the demo to its starting point" -m "Signed-off-by: $name <$email>")
+  git push -q origin "$c:refs/heads/main"
+  echo "main reset to the demo-baseline files ($(git rev-parse --short "$c"))"
+fi
+if [ "$(git rev-parse --abbrev-ref HEAD)" = main ] && [ -z "$(git status --porcelain)" ]; then
+  git merge -q --ff-only origin/main 2>/dev/null || git fetch -q origin main
+fi
+
+if ! $keep_branches; then
+  for b in $(git ls-remote --heads origin 'scene-*' | sed 's#.*refs/heads/##'); do
+    git push -q origin --delete "$b" && echo "deleted branch $b"
+    git branch -D "$b" >/dev/null 2>&1 || true
+  done
+fi
 
 for app in $(kubectl get applications -n argocd -o name); do
   kubectl annotate -n argocd "$app" argocd.argoproj.io/refresh=hard --overwrite >/dev/null
@@ -36,5 +60,5 @@ while :; do
   sleep 15
 done
 kubectl get applications -n argocd
-echo; echo "Shop URLs (also warms them up):"
+echo; echo "Shop URLs (this also wakes them up):"
 "$(dirname "$0")/urls.sh"

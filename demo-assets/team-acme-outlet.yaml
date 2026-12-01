@@ -1,0 +1,28 @@
+# Argo CD AppProject for the acme-outlet team.
+# It may deploy applications only into the acme-outlet OpenChoreo namespace, and
+# only application kinds. A Namespace or Environment in this team's
+# folder is refused at sync time ("not permitted in project").
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-acme-outlet
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Outlet team - applications in the acme-outlet namespace
+  sourceRepos:
+    - https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: acme-outlet
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: openchoreo.dev, kind: Project}
+    - {group: openchoreo.dev, kind: ProjectReleaseBinding}
+    - {group: openchoreo.dev, kind: Component}
+    - {group: openchoreo.dev, kind: Workload}
+    - {group: openchoreo.dev, kind: ComponentRelease}
+    - {group: openchoreo.dev, kind: ReleaseBinding}
+    - {group: openchoreo.dev, kind: Resource}
+    - {group: openchoreo.dev, kind: ResourceReleaseBinding}
