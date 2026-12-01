@@ -8,4 +8,4 @@ spec:
   owner:
     componentName: frontend
     projectName: online-boutique
-  releaseName: frontend-20261201-2
+  releaseName: frontend-20261201-1
