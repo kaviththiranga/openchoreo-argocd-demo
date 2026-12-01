@@ -1,0 +1,15 @@
+apiVersion: openchoreo.dev/v1alpha1
+kind: Environment
+metadata:
+  name: production
+  namespace: acme-outlet
+  annotations:
+    openchoreo.dev/display-name: "Production"
+    openchoreo.dev/description: "Customer-facing. Argo CD syncs it only after a manual approval"
+  labels:
+    openchoreo.dev/name: production
+spec:
+  dataPlaneRef:
+    kind: ClusterDataPlane
+    name: default
+  isProduction: true
