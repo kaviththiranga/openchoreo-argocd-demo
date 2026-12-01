@@ -28,6 +28,18 @@ configs:
     resource.customizations: |
       openchoreo.dev/*:
         health.lua: |
+          -- Ready=False reasons that mean "broken", not "still working".
+          -- (Argo CD's Lua sandbox has no string library, so no pattern match.)
+          local failed = {
+            ApplyFailed=true, AutoDeployFailed=true, CleanupFailed=true,
+            ComponentValidationFailed=true, ExternalSecretConflict=true,
+            InvalidConfiguration=true, InvalidEnvironmentConfigs=true,
+            InvalidParameters=true, InvalidReleaseConfiguration=true,
+            OutputResolutionFailed=true, ProjectReleaseBindingConflict=true,
+            ReleaseOwnershipConflict=true, ReleaseUpdateFailed=true,
+            RenderingFailed=true, ResourceApplyFailed=true,
+            URLResolutionFailed=true
+          }
           hs = {}
           if obj.status == nil then
             hs.status = "Healthy"
@@ -45,7 +57,7 @@ configs:
                 hs.message = c.message
                 if c.status == "True" then
                   hs.status = "Healthy"
-                elseif c.reason ~= nil and (string.find(c.reason, "Fail") or string.find(c.reason, "Invalid") or string.find(c.reason, "Error")) then
+                elseif c.reason ~= nil and failed[c.reason] then
                   hs.status = "Degraded"
                 else
                   hs.status = "Progressing"
