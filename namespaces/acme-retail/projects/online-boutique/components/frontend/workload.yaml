@@ -72,7 +72,7 @@ spec:
       - key: SHOPPING_ASSISTANT_SERVICE_ADDR
         value: "-" # We don't deploy this service. See https://github.com/GoogleCloudPlatform/microservices-demo/blob/main/helm-chart/values.yaml#L218
       - key: CYMBAL_BRANDING
-        value: "false"
+        value: "true"
       - key: FRONTEND_MESSAGE
         value: "Welcome to the Microservices Demo!"
       - key: ENABLE_ASSISTANT
