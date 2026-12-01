@@ -6,6 +6,7 @@ metadata:
   annotations:
     openchoreo.dev/display-name: Online Boutique
     openchoreo.dev/description: Google Cloud microservices demo (10 services)
+    argocd.argoproj.io/sync-wave: "-1" # with its ProjectReleaseBindings: they need the Project
   labels:
     openchoreo.dev/name: online-boutique
 spec:

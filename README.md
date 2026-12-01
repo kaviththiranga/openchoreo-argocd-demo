@@ -79,7 +79,7 @@ root (Application, you apply it once)
 - **Health.** `argocd/install/values.yaml` adds a Lua health check for every
   `openchoreo.dev` kind, based on the `Ready` condition. Without it, Argo CD
   would show every OpenChoreo resource as Healthy.
-- **Sync waves.** ProjectReleaseBindings have wave `-1`, so OpenChoreo has
+- **Sync waves.** The Project and its ProjectReleaseBindings have wave `-1`, so OpenChoreo has
   created the environment's namespace before the component bindings arrive.
 - **Tracking.** Argo CD 3.x tracks resources with an annotation, so
   resources that OpenChoreo creates by itself (ComponentReleases from
