@@ -5,7 +5,7 @@ metadata:
   namespace: acme-retail
 spec:
   componentType:
-    kind: ClusterComponentType
+    kind: ComponentType
     name: deployment/service
     spec:
       allowedTraits:
@@ -31,23 +31,33 @@ spec:
       environmentConfigs:
         openAPIV3Schema:
           $defs:
-            ResourceQuantity:
+            Limits:
               default: {}
               properties:
                 cpu:
-                  default: 100m
+                  default: 500m
                   type: string
                 memory:
                   default: 256Mi
+                  type: string
+              type: object
+            Requests:
+              default: {}
+              properties:
+                cpu:
+                  default: 10m
+                  type: string
+                memory:
+                  default: 64Mi
                   type: string
               type: object
             ResourceRequirements:
               default: {}
               properties:
                 limits:
-                  $ref: '#/$defs/ResourceQuantity'
+                  $ref: '#/$defs/Limits'
                 requests:
-                  $ref: '#/$defs/ResourceQuantity'
+                  $ref: '#/$defs/Requests'
               type: object
           properties:
             imagePullPolicy:

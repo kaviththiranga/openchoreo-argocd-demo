@@ -35,6 +35,10 @@ kind: ProjectReleaseBinding
 metadata:
   name: $project-$env
   namespace: $ns
+  annotations:
+    # Sync before the component bindings (wave 0), so OpenChoreo has
+    # created the environment's cell namespace by the time they arrive.
+    argocd.argoproj.io/sync-wave: "-1"
   labels:
     openchoreo.dev/project: $project
     openchoreo.dev/environment: $env

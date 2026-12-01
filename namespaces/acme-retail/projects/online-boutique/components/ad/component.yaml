@@ -8,5 +8,5 @@ spec:
     projectName: online-boutique
   autoDeploy: false
   componentType:
-    kind: ClusterComponentType
+    kind: ComponentType
     name: deployment/service

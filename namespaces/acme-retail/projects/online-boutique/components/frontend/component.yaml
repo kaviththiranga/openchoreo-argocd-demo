@@ -7,6 +7,6 @@ spec:
   owner:
     projectName: online-boutique
   componentType:
-    kind: ClusterComponentType
+    kind: ComponentType
     name: deployment/web-application
   autoDeploy: false

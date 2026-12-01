@@ -3,6 +3,10 @@ kind: ProjectReleaseBinding
 metadata:
   name: online-boutique-development
   namespace: acme-retail
+  annotations:
+    # Sync before the component bindings (wave 0), so OpenChoreo has
+    # created the environment's cell namespace by the time they arrive.
+    argocd.argoproj.io/sync-wave: "-1"
   labels:
     openchoreo.dev/project: online-boutique
     openchoreo.dev/environment: development

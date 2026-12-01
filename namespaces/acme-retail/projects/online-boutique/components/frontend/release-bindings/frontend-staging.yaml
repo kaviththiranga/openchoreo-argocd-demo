@@ -9,9 +9,8 @@ spec:
     componentName: frontend
     projectName: online-boutique
   releaseName: frontend-20261201-1
-  # Per-environment settings live on the binding, not in the release:
-  # the same immutable release shows a banner only in staging.
   workloadOverrides:
+    # Per-environment settings live on the binding, not in the release: the same immutable release shows a banner only in staging.
     container:
       env:
         - key: FRONTEND_MESSAGE

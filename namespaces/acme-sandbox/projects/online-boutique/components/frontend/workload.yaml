@@ -74,6 +74,6 @@ spec:
       - key: CYMBAL_BRANDING
         value: "false"
       - key: FRONTEND_MESSAGE
-        value: "Hello from the sandbox! Git -> Argo CD -> OpenChoreo, no release step"
+        value: "Welcome to the Microservices Demo!"
       - key: ENABLE_ASSISTANT
         value: "false"
