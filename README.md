@@ -1,20 +1,22 @@
-# OpenChoreo + Argo CD
+# OpenChoreo GitOps sample with Argo CD
 
-This repository runs [OpenChoreo](https://openchoreo.dev) with
-[Argo CD](https://argo-cd.readthedocs.io) as the GitOps engine instead of
-Flux. Everything you see in the OpenChoreo portal comes from this Git
-repository: namespaces, environments, pipelines, component types,
-projects, components, releases and promotions.
+[OpenChoreo](https://openchoreo.dev) is not tied to a GitOps tool. Everything
+you see in the portal (namespaces, environments, pipelines, component types,
+projects, components, releases, promotions) is a Kubernetes resource, so any
+GitOps agent that applies YAML from Git can drive it. The OpenChoreo docs use
+[Flux CD](https://openchoreo.dev/docs/platform-engineer-guide/gitops/using-flux-cd)
+as their example ([`openchoreo/sample-gitops`](https://github.com/openchoreo/sample-gitops)).
+This repository shows the same model with [Argo CD](https://argo-cd.readthedocs.io).
 
 The app is Google's [Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo)
-(10 microservices and a Redis cache). It runs in three OpenChoreo
-namespaces, and each one shows a different way to work:
+(10 microservices and a Redis cache). It runs in several OpenChoreo
+namespaces, and each one takes a different path:
 
 | Namespace | Who | How they ship | Environments |
 | --- | --- | --- | --- |
 | `acme-sandbox` | Developers trying things | **Git holds only Components and Workloads.** OpenChoreo creates releases and deploys by itself (`autoDeploy`). | development |
 | `acme-retail` | A product team running production | **Full GitOps.** Every release and every promotion is a file in Git and a pull request. Production needs a manual sync in Argo CD. | development, staging, production |
-| `acme-outlet` | A new team | Not in `main` yet. One pull request (scene 6) onboards it. | development, production |
+| `acme-outlet` | A new team | Not in `main`. The onboarding walkthrough adds it with one pull request. | development, production |
 
 ## What is where
 
@@ -25,7 +27,7 @@ argocd/
   config/         synced by the root app
     projects/         Argo CD AppProjects: who may deploy what, and where
     applicationsets/  create one Argo CD Application per folder in namespaces/
-namespaces/
+namespaces/       the OpenChoreo resources (the same for any GitOps tool)
   <namespace>/
     platform/     owned by the platform team: Namespace, Environments,
                   DeploymentPipeline, ComponentTypes
@@ -35,8 +37,11 @@ namespaces/
 platform-shared/  copy of the cluster-wide types (ClusterComponentType, ...).
                   Not synced here (the Helm install owns them); occ reads them.
 scripts/          cut-release.sh, promote.sh, scene.sh, urls.sh, reset-demo.sh
-demo-assets/      files that scene 6 copies in (the outlet team)
+demo-assets/      files the onboarding walkthrough copies in (the outlet team)
 ```
+
+Only `argocd/` is specific to Argo CD. `namespaces/` would look the same with
+Flux or any other tool.
 
 Inside a project, the layout is the one `occ` writes:
 
@@ -53,6 +58,20 @@ projects/online-boutique/
     resource.yaml
     release-bindings/redis-<env>.yaml               # ResourceReleaseBinding
 ```
+
+## Paths you can take
+
+The sample makes one choice in each area below. Each row also names the
+other common choice, so you can pick what fits your teams.
+
+| Area | In this sample | Other choices |
+| --- | --- | --- |
+| **How a team ships** | Both: `acme-sandbox` uses `autoDeploy` (Git holds only Components and Workloads); `acme-retail` keeps every release and binding in Git | Pick per namespace. Start with `autoDeploy` in development namespaces |
+| **Releases and promotions** | `occ` writes the files (`scripts/cut-release.sh`, `scripts/promote.sh`); people open the pull requests | A CI job or an OpenChoreo workflow opens the pull request ([build and release workflows](https://openchoreo.dev/docs/platform-engineer-guide/gitops/automations/build-and-release-workflows)) |
+| **Production gate** | Production bindings sync through their own Argo CD app with manual sync | Pull request approval only (auto sync everywhere), or production in a separate branch or repo |
+| **Team guardrails** | One AppProject per team: own namespace only, app kinds only | Add CODEOWNERS and branch protection so the pull request is stopped before merge |
+| **Repository split** | One repository (mono repo) | A platform repo (`argocd/`, `namespaces/*/platform`) and one app repo per team (`namespaces/<ns>/projects`). Point the ApplicationSets at each repo |
+| **GitOps tool** | Argo CD | Flux CD: see [`openchoreo/sample-gitops`](https://github.com/openchoreo/sample-gitops) and the mapping below |
 
 ## How Argo CD is wired
 
@@ -71,6 +90,8 @@ root (Application, you apply it once)
   Git. OpenChoreo turns those resources into Deployments, Services,
   HTTPRoutes and network policies on the data plane, and keeps them
   correct. Each loop fixes drift at its own level.
+- **New folder, new app.** Add `namespaces/<ns>/platform` or a project
+  folder, and the ApplicationSets create the Argo CD Application.
 - **Team isolation.** A team's apps belong to the AppProject `team-<ns>`.
   It may only write to its own namespace and only application kinds. A
   team that adds an `Environment` to its folder gets a sync error.
@@ -80,18 +101,36 @@ root (Application, you apply it once)
 - **Health.** `argocd/install/values.yaml` adds a Lua health check for every
   `openchoreo.dev` kind, based on the `Ready` condition. Without it, Argo CD
   would show every OpenChoreo resource as Healthy.
-- **Sync waves.** The Project and its ProjectReleaseBindings have wave `-1`, so OpenChoreo has
-  created the environment's namespace before the component bindings arrive.
+- **Sync waves.** The Project and its ProjectReleaseBindings have wave `-1`,
+  so OpenChoreo has created the environment's namespace before the component
+  bindings arrive.
 - **Tracking.** Argo CD 3.x tracks resources with an annotation, so
   resources that OpenChoreo creates by itself (ComponentReleases from
   `autoDeploy`, rendered releases) are never pruned by Argo CD.
+
+## Using Flux CD instead
+
+`namespaces/` stays as it is. Only the agent's own objects change:
+
+| Need | Flux CD | Argo CD (this repo) |
+| --- | --- | --- |
+| Watch the repository | `GitRepository` | `repoURL` in each Application |
+| Apply a folder | `Kustomization` | `Application` |
+| One per folder, automatically | One `Kustomization` per folder, written by hand | `ApplicationSet` with a Git generator |
+| Order | `dependsOn` | Sync waves + retry |
+| Delete removed files | `prune: true` | `syncPolicy.automated.prune` |
+| Undo hand edits | Always on | `syncPolicy.automated.selfHeal` |
+| Production gate | Separate branch or `suspend` | Manual sync (no `automated` block) |
+| Team guardrails | Kubernetes RBAC through `serviceAccountName` | AppProject: repos, namespaces, kinds |
+| Health of OpenChoreo resources | `healthCheckExprs` (CEL) | Lua health check |
+| UI | CLI (UIs are add-ons) | Built-in UI |
 
 ## Install
 
 You need an OpenChoreo cluster (tested with **1.4.0-m.3** on k3d, all planes),
 `kubectl`, `helm`, and the `occ` CLI for the release scripts.
 
-1. Fork this repository and replace `kaviththiranga/openchoreo-argocd-demo`
+1. Fork this repository and replace `kaviththiranga/openchoreo-argocd-sample`
    in `argocd/` with your fork.
 2. Install Argo CD and open its UI through the OpenChoreo gateway:
 
@@ -147,26 +186,26 @@ to the old release.
 **Onboard a team:** add `namespaces/<ns>/platform/` and an AppProject
 `argocd/config/projects/team-<ns>.yaml`. The ApplicationSets do the rest.
 
-## Live demo scenes
+## Walkthroughs
 
-`scripts/scene.sh <n>` prepares one scene: it makes a fresh branch from
-`main`, runs the real commands (`yq`, `cut-release.sh`, `promote.sh`),
-pushes the branch and prints the link to open the pull request. Merge the
-pull request and watch Argo CD, the portal and the shop.
+`scripts/scene.sh <n>` prepares one walkthrough on a fresh branch from
+`main`: it runs the real commands (`yq`, `cut-release.sh`, `promote.sh`),
+pushes the branch and prints the link to open the pull request. Merge it
+and watch Argo CD, the portal and the shop.
 
-| Scene | Command | Shows |
+| # | Command | Shows |
 | --- | --- | --- |
 | 1 | `scripts/scene.sh 1` | A Workload change goes live in the sandbox with no release step |
 | 2 | `scripts/scene.sh 2` | A new immutable release, bound to development only (staging unchanged) |
 | 3 | `scripts/scene.sh 3` | Promotion staging -> production; waits for a manual sync in Argo CD |
 | 4 | `scripts/scene.sh 4` | Drift: a kubectl edit is undone by Argo CD, a scaled Deployment by OpenChoreo |
-| 5 | `scripts/scene.sh 5` | Rollback: a pull request that reverts scene 2 (or use GitHub's Revert button) |
+| 5 | `scripts/scene.sh 5` | Rollback: a pull request that reverts walkthrough 2 (or use GitHub's Revert button) |
 | 6 | `scripts/scene.sh 6` | Onboarding: a new namespace with its environments and AppProject |
 | 7 | `scripts/scene.sh 7` | Guardrails: the retail team adds an Environment; Argo CD refuses to sync it |
 
-After a run, `scripts/reset-demo.sh` adds one commit that makes `main`
-equal to the branch `demo-baseline` again (no force push), deletes the
-`scene-*` branches, syncs production, and waits until everything is green.
+Afterwards, `scripts/reset-demo.sh` adds one commit that makes `main` equal
+to the branch `demo-baseline` again (no force push), deletes the `scene-*`
+branches, syncs production, and waits until everything is green.
 
 ## Known limits (OpenChoreo 1.4.0-m.3)
 
@@ -181,3 +220,9 @@ equal to the branch `demo-baseline` again (no force push), deletes the
 - ComponentReleases are immutable. Never edit one; cut a new one.
 - On a small node, the first request to a fresh shop can time out while the
   .NET cart service warms up. `scripts/urls.sh` wakes them up.
+
+## Related
+
+- OpenChoreo GitOps docs: <https://openchoreo.dev/docs/platform-engineer-guide/gitops/overview>
+- Docs issue for an official Argo CD guide: [openchoreo/openchoreo#5750](https://github.com/openchoreo/openchoreo/issues/5750)
+- Installing OpenChoreo itself with Flux or Argo CD (reference repo, v1.4): [openchoreo/openchoreo#4858](https://github.com/openchoreo/openchoreo/issues/4858)

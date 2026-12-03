@@ -13,7 +13,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-sample.git
         revision: main
         directories:
           - path: namespaces/*/projects/*
@@ -32,7 +32,7 @@ spec:
     spec:
       project: 'team-{{index .path.segments 1}}'
       source:
-        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+        repoURL: https://github.com/kaviththiranga/openchoreo-argocd-sample.git
         targetRevision: main
         path: '{{.path.path}}'
         directory:

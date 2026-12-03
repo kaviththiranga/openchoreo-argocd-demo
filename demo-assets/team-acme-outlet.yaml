@@ -12,7 +12,7 @@ metadata:
 spec:
   description: Outlet team - applications in the acme-outlet namespace
   sourceRepos:
-    - https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+    - https://github.com/kaviththiranga/openchoreo-argocd-sample.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: acme-outlet

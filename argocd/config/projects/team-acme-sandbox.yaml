@@ -12,7 +12,7 @@ metadata:
 spec:
   description: Sandbox - developer playground in the acme-sandbox namespace
   sourceRepos:
-    - https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+    - https://github.com/kaviththiranga/openchoreo-argocd-sample.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: acme-sandbox

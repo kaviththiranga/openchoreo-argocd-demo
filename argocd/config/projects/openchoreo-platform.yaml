@@ -11,7 +11,7 @@ metadata:
 spec:
   description: Platform team - OpenChoreo namespaces and platform resources
   sourceRepos:
-    - https://github.com/kaviththiranga/openchoreo-argocd-demo.git
+    - https://github.com/kaviththiranga/openchoreo-argocd-sample.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "acme-*"
